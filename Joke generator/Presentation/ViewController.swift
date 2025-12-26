@@ -4,30 +4,28 @@ import UIKit
 
 class ViewController: UIViewController, JokeDelegate {
     
-    @IBOutlet weak var refreshButton: UIButton!
+    @IBOutlet private weak var refreshButton: UIButton!
     
-    @IBOutlet weak var punchlineButton: UIButton!
+    @IBOutlet private weak var punchlineButton: UIButton!
     
-    @IBOutlet weak var IDNumber: UILabel!
+    @IBOutlet private weak var IDNumber: UILabel!
     
-    @IBOutlet weak var jokeType: UILabel!
+    @IBOutlet private weak var jokeType: UILabel!
     
-    @IBOutlet weak var jokeSetup: UILabel!
+    @IBOutlet private weak var jokeSetup: UILabel!
     
-    @IBOutlet weak var jokeIdView: UIView!
+    @IBOutlet private weak var jokeIdView: UIView!
 
-    @IBOutlet weak var typeView: UIView!
+    @IBOutlet private weak var typeView: UIView!
     
-    @IBOutlet weak var setupView: UIView!
+    @IBOutlet private weak var setupView: UIView!
     
-    var randomJoke: RandomJoke?
+    private var randomJoke: RandomJoke?
     
-    var jokeService: JokeService!
+    private var jokeService: JokeService!
         
-    var currentJoke: String = ""
-    
-    var delegate: JokeDelegate?
-    
+    private var currentJoke: String = ""
+        
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -40,18 +38,16 @@ class ViewController: UIViewController, JokeDelegate {
         jokeService = JokeService(delegate: self, jokeLoader: JokeLoader())
         
         jokeService.loadJoke()
-        
-        delegate?.didLoadDataFromServer()
     }
     
-    @IBAction func pressRefresh(_ sender: Any) {
+    @IBAction private func pressRefresh(_ sender: Any) {
         jokeService.loadJoke()
     }
     
-    @IBAction func showPunchline(_ sender: Any) {
+    @IBAction private func showPunchline(_ sender: Any) {
         
-        let alert = UIAlertController(title: "Punchline", message: currentJoke, preferredStyle: .alert)
-        let action = UIAlertAction(title: "Ok", style: .default) { [weak self] _ in guard let self else { return }
+        let alert = UIAlertController(title: StyleConstants.Text.punchline, message: currentJoke, preferredStyle: .alert)
+        let action = UIAlertAction(title: StyleConstants.Text.ok, style: .default) { [weak self] _ in guard let self else { return }
         }
         
         alert.addAction(action)
@@ -69,25 +65,38 @@ class ViewController: UIViewController, JokeDelegate {
         showNetworkError(message: message)
     }
     
-    func didRecieveJoke(joke: JokeViewModel) {
+    func didReceiveJoke(joke: JokeViewModel) {
         IDNumber.text = "\(joke.jokeId)"
         jokeType.text = joke.type
         jokeSetup.text = joke.setup
         currentJoke = joke.punchline
     }
     
-    func showNetworkError(message: String) {
+    private func showNetworkError(message: String) {
         let model = AlertModel(
-            title: "Ошибка", message: message, button: "Попробовать ещё раз") { [weak self] in guard let self else { return }
+            title: StyleConstants.Text.error, message: message, button: StyleConstants.Text.tryAgain) { [weak self] in guard let self else { return }
                 self.jokeService.loadJoke()
             }
         AlertPresenter.show(model: model, vc: self)
     }
     
-    func restyling(view: AnyObject) {
-        view.layer.cornerRadius = 8
-        view.layer.borderWidth = 2
-        view.layer.borderColor = UIColor.black.cgColor
+    private func restyling(view: AnyObject) {
+        view.layer.cornerRadius = StyleConstants.cornerRadius
+        view.layer.borderWidth = StyleConstants.borderWidth
+        view.layer.borderColor = StyleConstants.borderColor
         view.layer.masksToBounds = true
+    }
+}
+
+private enum StyleConstants {
+    static let cornerRadius: CGFloat = 8
+    static let borderWidth: CGFloat = 2
+    static let borderColor = UIColor.black.cgColor
+    
+    enum Text {
+        static let punchline = "Punchline"
+        static let error = "Ошибка"
+        static let tryAgain = "Попробовать ещё раз"
+        static let ok = "OK"
     }
 }

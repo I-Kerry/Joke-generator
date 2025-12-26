@@ -27,7 +27,7 @@ class JokeService: JokeProtocol {
         
         let joke = JokeViewModel(jokeId: id, type: type, setup: setup, punchline: punchline)
         
-        self.delegate?.didRecieveJoke(joke: joke)
+        self.delegate?.didReceiveJoke(joke: joke)
     }
     
     func loadJoke() {
